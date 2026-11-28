@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afiche Interactivo: IA Generativa en la Educación - Región Costa</title>
+<style>
+  :root {
+    --bg-deep: #07192F;
+    --bg-card: rgba(13, 37, 68, 0.85);
+    --cyan-bright: #00E5FF;
+    --teal-calm: #00BFA5;
+    --amber-accent: #FFB300;
+    --coral-pop: #FF5252;
+    --text-light: #F4F9FF;
+    --text-muted: #B8D4E8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #0E2A47 0%, #040D1A 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-light);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 24px 12px;
+  }
+
+  /* Contenedor principal proporción vertical 2:3 (800px x 1200px) */
+  .poster-2-3 {
+    width: 100%;
+    max-width: 800px;
+    min-height: 1200px;
+    aspect-ratio: 2 / 3;
+    background: linear-gradient(165deg, #071E36 0%, #0B2D48 45%, #072235 100%);
+    border-radius: 24px;
+    border: 2px solid rgba(0, 229, 255, 0.35);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 229, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 32px;
+  }
+
+  /* Partículas de fondo tranquilas */
+  .ambient-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(rgba(0, 229, 255, 0.12) 1px, transparent 1px),
+      radial-gradient(rgba(0, 191, 165, 0.1) 1px, transparent 1px);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Cabecera con escena realista ilustrada en SVG/Canvas + Realidad Aumentada */
+  .hero-header {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, rgba(0, 191, 165, 0.18), rgba(0, 229, 255, 0.12));
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 20px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .badge-season {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 229, 255, 0.18);
+    border: 1px solid var(--cyan-bright);
+    color: var(--cyan-bright);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--teal-calm);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--teal-calm);
+    animation: pulseAnim 1.8s infinite ease-in-out;
+  }
+
+  @keyframes pulseAnim {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
+
+  /* Texto animado principal con mensaje emergente interactivo */
+  .animated-title-wrapper {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+  }
+
+  .animated-title {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #FFFFFF, #00E5FF, #00BFA5, #FFFFFF);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerText 4.5s linear infinite;
+  }
+
+  @keyframes shimmerText {
+    0% { background-position: 0% center; }
+    100% { background-position: 250% center; }
+  }
+
+  .hover-hint {
+    font-size: 0.78rem;
+    color: var(--amber-accent);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  /* Mensaje flotante sobre el texto animado */
+  .floating-tooltip {
+    position: absolute;
+    top: -12px;
+    left: 0;
+    transform: translateY(-100%) scale(0.95);
+    background: linear-gradient(135deg, #00BFA5, #00838F);
+    color: #FFFFFF;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    width: 310px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    border: 1px solid #84FFFF;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 30;
+  }
+
+  .animated-title-wrapper:hover .floating-tooltip,
+  .animated-title-wrapper.active .floating-tooltip {
+    opacity: 1;
+    transform: translateY(-105%) scale(1);
+    pointer-events: auto;
+  }
+
+  .subtitle-hero {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  /* Escena visual: Profesional educativo con VR y efectos AR */
+  .vr-ar-stage {
+    position: relative;
+    height: 185px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 40%, #134E6F 0%, #071C30 100%);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ar-ring {
+    position: absolute;
+    border: 1.5px dashed rgba(0, 229, 255, 0.55);
+    border-radius: 50%;
+    animation: spinSlow 16s linear infinite;
+  }
+
+  .ar-ring.one { width: 150px; height: 150px; }
+  .ar-ring.two { width: 115px; height: 115px; border-color: rgba(0, 191, 165, 0.65); animation-direction: reverse; animation-duration: 11s; }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .ar-chip {
+    position: absolute;
+    background: rgba(7, 25, 47, 0.85);
+    border: 1px solid var(--cyan-bright);
+    color: var(--cyan-bright);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    animation: floatChip 3s ease-in-out infinite alternate;
+  }
+
+  .ar-chip.top-left { top: 12px; left: 10px; }
+  .ar-chip.bottom-right { bottom: 12px; right: 10px; animation-delay: 1.2s; color: #64FFDA; border-color: #64FFDA; }
+
+  @keyframes floatChip {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-6px); }
+  }
+
+  /* Tira de GIFs animados (animaciones vectoriales en bucle continuo) */
+  .gif-strip {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .gif-card {
+    background: rgba(10, 32, 58, 0.9);
+    border: 1px solid rgba(0, 191, 165, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .gif-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cyan-bright);
+  }
+
+  .gif-anim-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(0, 229, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gif-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+
+  .gif-sub {
+    font-size: 0.68rem;
+    color: var(--teal-calm);
+    font-weight: 600;
+  }
+
+  /* Sección de 5 Recomendaciones */
+  .recommendations-section {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 18px;
+  }
+
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .section-heading h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--cyan-bright);
+    letter-spacing: 0.02em;
+  }
+
+  .section-heading span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .rec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rec-item {
+    background: var(--bg-card);
+    border-left: 4px solid var(--teal-calm);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .rec-item:hover, .rec-item.expanded {
+    background: rgba(18, 52, 92, 0.95);
+    border-left-color: var(--amber-accent);
+    transform: translateX(4px);
+  }
+
+  .rec-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--teal-calm), #00838F);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rec-content h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 2px;
+  }
+
+  .rec-content p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+
+  .rec-detail {
+    display: none;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(0, 229, 255, 0.3);
+    font-size: 0.78rem;
+    color: #84FFFF;
+  }
+
+  .rec-item.expanded .rec-detail {
+    display: block;
+  }
+
+  .yt-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 82, 82, 0.16);
+    border: 1px solid rgba(255, 82, 82, 0.55);
+    color: #FF8A80;
+    text-decoration: none;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .yt-link:hover {
+    background: #FF5252;
+    color: #FFFFFF;
+  }
+
+  /* Sección Para Reflexionar */
+  .reflection-box {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, rgba(0, 191, 165, 0.22), rgba(7, 25, 47, 0.95));
+    border: 1.5px solid var(--teal-calm);
+    border-radius: 16px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .reflection-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--amber-accent);
+    margin-bottom: 6px;
+  }
+
+  .reflection-quote {
+    font-size: 0.92rem;
+    font-style: italic;
+    color: #FFFFFF;
+    line-height: 1.48;
+  }
+
+  .footer-note {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    opacity: 0.85;
+  }
+
+  @media (max-width: 680px) {
+    .poster-2-3 {
+      aspect-ratio: auto;
+      min-height: auto;
+      padding: 18px;
+    }
+    .hero-header {
+      grid-template-columns: 1fr;
+    }
+    .gif-strip {
+      grid-template-columns: 1fr;
+    }
+    .rec-item {
+      grid-template-columns: 32px 1fr;
+    }
+    .yt-link {
+      grid-column: 2;
+      justify-self: start;
+      margin-top: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="poster-2-3" aria-label="Afiche Interactivo de Tecnología Educativa e IA Generativa">
+  <div class="ambient-grid"></div>
+
+  <!-- CABECERA SUPERIOR: PROFESIONAL EDUCATIVO CON REALIDAD VIRTUAL Y REALIDAD AUMENTADA -->
+  <header class="hero-header">
+    <div>
+      <div class="badge-season">
+        <span class="pulse-dot"></span>
+        <span>Temporada de Clases • Sector Costa</span>
+      </div>
+
+      <div class="animated-title-wrapper" id="titleTrigger" tabindex="0" role="button" aria-label="Haz clic o pasa el cursor para ver el mensaje emergente">
+        <h1 class="animated-title">IA Generativa: Aulas Calmas y Conectadas</h1>
+        <div class="hover-hint">✨ Pasa el cursor o haz clic sobre el título para revelar el mensaje clave</div>
+        
+        <!-- Mensaje emergente sobre el texto animado -->
+        <div class="floating-tooltip" role="tooltip">
+          <strong>💡 Mensaje Clave para el Ciclo Costa:</strong><br>
+          La inteligencia artificial generativa no reemplaza la calidez del docente; libera tiempo administrativo para dedicar más serenidad, guía humana y acompañamiento creativo a cada estudiante.
+        </div>
+      </div>
+
+      <p class="subtitle-hero">
+        Estrategias prácticas, éticas y tranquilas para potenciar el aprendizaje híbrido y virtual durante el periodo lectivo en la Costa.
+      </p>
+    </div>
+
+    <!-- Ilustración de Profesional Educativo con Visor VR y Efectos AR -->
+    <div class="vr-ar-stage" aria-label="Docente con dispositivo de realidad virtual y paneles de realidad aumentada">
+      <div class="ar-ring one"></div>
+      <div class="ar-ring two"></div>
+      <span class="ar-chip top-left">AR • Aula Virtual</span>
+      <span class="ar-chip bottom-right">VR • Inmersión 360°</span>
+
+      <svg width="165" height="165" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Aura tecnológica -->
+        <circle cx="100" cy="100" r="78" fill="url(#auraGrad)" opacity="0.35"/>
+        <!-- Hombros y vestimenta profesional -->
+        <path d="M45 182C45 148 70 134 100 134C130 134 155 148 155 182" fill="#0D47A1"/>
+        <path d="M84 134L100 162L116 134" fill="#00E5FF"/>
+        <!-- Cuello y rostro realista estilizado -->
+        <rect x="90" y="114" width="20" height="24" rx="8" fill="#D7A184"/>
+        <ellipse cx="100" cy="88" rx="28" ry="34" fill="#E5B299"/>
+        <!-- Cabello -->
+        <path d="M72 82C72 58 85 48 102 48C119 48 129 60 128 82C125 68 114 62 100 62C86 62 76 68 72 82Z" fill="#1C2833"/>
+        <!-- Visor de Realidad Virtual (VR) -->
+        <rect x="68" y="75" width="64" height="24" rx="10" fill="#102A43" stroke="#00E5FF" stroke-width="2.5"/>
+        <rect x="74" y="80" width="52" height="14" rx="6" fill="url(#visorGlow)"/>
+        <!-- Sonrisa serena -->
+        <path d="M91 108C95 112 105 112 109 108" stroke="#6E3B2E" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Dispositivo portátil de control VR en mano -->
+        <rect x="134" y="128" width="26" height="40" rx="8" fill="#1B3B5A" stroke="#00BFA5" stroke-width="2"/>
+        <circle cx="147" cy="142" r="5" fill="#00E5FF"/>
+        <defs>
+          <radialGradient id="auraGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 100) scale(78)">
+            <stop stop-color="#00E5FF"/>
+            <stop offset="1" stop-color="#07192F" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="visorGlow" x1="74" y1="80" x2="126" y2="94" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00E5FF"/>
+            <stop offset="0.5" stop-color="#00BFA5"/>
+            <stop offset="1" stop-color="#84FFFF"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </header>
+
+  <!-- TIRA DE ANIMACIONES EN BUCLE (ESTILO GIF INTERACTIVO) -->
+  <section class="gif-strip" aria-label="Indicadores animados de tecnología educativa">
+    <div class="gif-card">
+      <div class="gif-anim-box">
+        <!-- GIF 1: Onda neuronal / pensamiento tranquilo -->
+        <svg width="30" height="30" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="12" fill="none" stroke="#00E5FF" stroke-width="2.5" stroke-dasharray="18 8">
+            <animateTransform attributeName="transform" type="rotate" from="0 18 18" to="360 18 18" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="18" cy="18" r="5" fill="#00BFA5">
+            <animate attributeName="r" values="4;7;4" dur="1.6s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+      <div>
+        <div class="gif-label">Asistente 24/7</div>
+        <div class="gif-sub">Tutoría personalizada</div>
+      </div>
+    </div>
+
+    <div class="gif-card">
+      <div class="gif-anim-box">
+        <!-- GIF 2: Barras de progreso dinámico -->
+        <svg width="30" height="30" viewBox="0 0 36 36">
+          <rect x="6" y="16" width="5" height="14" rx="2" fill="#00E5FF">
+            <animate attributeName="height" values="8;20;8" dur="1.2s" repeatCount="indefinite"/>
+            <animate attributeName="y" values="22;10;22" dur="1.2s" repeatCount="indefinite"/>
+          </rect>
+          <rect x="15.5" y="10" width="5" height="20" rx="2" fill="#00BFA5">
+            <animate attributeName="height" values="20;10;20" dur="1.2s" repeatCount="indefinite"/>
+            <animate attributeName="y" values="10;20;10" dur="1.2s" repeatCount="indefinite"/>
+          </rect>
+          <rect x="25" y="14" width="5" height="16" rx="2" fill="#FFB300">
+            <animate attributeName="height" values="12;22;12" dur="1.2s" repeatCount="indefinite"/>
+            <animate attributeName="y" values="18;8;18" dur="1.2s" repeatCount="indefinite"/>
+          </rect>
+        </svg>
+      </div>
+      <div>
+        <div class="gif-label">Evaluación Ágil</div>
+        <div class="gif-sub">Rúbricas inmediatas</div>
+      </div>
+    </div>
+
+    <div class="gif-card">
+      <div class="gif-anim-box">
+        <!-- GIF 3: Conexión virtual sincronizada -->
+        <svg width="30" height="30" viewBox="0 0 36 36">
+          <path d="M6 18 Q18 6 30 18 Q18 30 6 18 Z" fill="none" stroke="#84FFFF" stroke-width="2"/>
+          <circle cx="10" cy="18" r="3.5" fill="#FFB300">
+            <animate attributeName="cx" values="10;26;10" dur="2.2s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+      <div>
+        <div class="gif-label">Aula Conectada</div>
+        <div class="gif-sub">Sin barreras geográficas</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 RECOMENDACIONES PARA APLICAR IA GENERATIVA -->
+  <section class="recommendations-section" aria-label="5 Recomendaciones para aplicar IA Generativa">
+    <div class="section-heading">
+      <h2>5 Recomendaciones para Aplicar IA Generativa</h2>
+      <span>Clic en cada tarjeta para ampliar</span>
+    </div>
+
+    <div class="rec-list">
+      <!-- Recomendación 1 -->
+      <article class="rec-item" onclick="toggleRec(this)">
+        <div class="rec-num">1</div>
+        <div class="rec-content">
+          <h3>Planificación microcurricular contextualizada a la Costa</h3>
+          <p>Diseña guías de clase integrando ejemplos de biodiversidad, cultura y realidad productiva del litoral.</p>
+          <div class="rec-detail">
+            <strong>Aplicación práctica:</strong> Solicita a la IA adaptar objetivos de aprendizaje en proyectos interdisciplinarios sobre ecosistemas costeros o emprendimiento local, ahorrando hasta 40% de tiempo preparatorio.
+          </div>
+        </div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=inteligencia+artificial+generativa+planificacion+docente" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+          ▶ Ver guía en YouTube
+        </a>
+      </article>
+
+      <!-- Recomendación 2 -->
+      <article class="rec-item" onclick="toggleRec(this)">
+        <div class="rec-num">2</div>
+        <div class="rec-content">
+          <h3>Tutoría socrática y nivelación personalizada</h3>
+          <p>Configura asistentes que guíen al estudiante con preguntas reflexivas en lugar de darle respuestas directas.</p>
+          <div class="rec-detail">
+            <strong>Aplicación práctica:</strong> Ideal para reforzar lectura crítica y matemáticas en horarios flexibles, respetando el ritmo individual y reduciendo la ansiedad académica.
+          </div>
+        </div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=ia+generativa+tutor+personalizado+estudiantes" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+          ▶ Ver tutorial en YouTube
+        </a>
+      </article>
+
+      <!-- Recomendación 3 -->
+      <article class="rec-item" onclick="toggleRec(this)">
+        <div class="rec-num">3</div>
+        <div class="rec-content">
+          <h3>Creación de recursos visuales e inmersivos accesibles</h3>
+          <p>Genera infografías, guiones de audio y escenarios virtuales para explicar conceptos abstractos con claridad.</p>
+          <div class="rec-detail">
+            <strong>Aplicación práctica:</strong> Combina narrativas generadas por IA con recorridos virtuales sencillos para mantener la atención en entornos digitales y presenciales.
+          </div>
+        </div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=crear+recursos+educativos+con+ia+generativa" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+          ▶ Ver ejemplos en YouTube
+        </a>
+      </article>
+
+      <!-- Recomendación 4 -->
+      <article class="rec-item" onclick="toggleRec(this)">
+        <div class="rec-num">4</div>
+        <div class="rec-content">
+          <h3>Retroalimentación formativa oportuna y empática</h3>
+          <p>Elabora rúbricas detalladas y comentarios constructivos que orienten al alumno sobre cómo mejorar sus tareas.</p>
+          <div class="rec-detail">
+            <strong>Aplicación práctica:</strong> El docente revisa y valida cada sugerencia antes de entregarla, asegurando un tono motivador y preciso durante todo el trimestre.
+          </div>
+        </div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=retroalimentacion+educativa+con+inteligencia+artificial" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+          ▶ Ver video en YouTube
+        </a>
+      </article>
+
+      <!-- Recomendación 5 -->
+      <article class="rec-item" onclick="toggleRec(this)">
+        <div class="rec-num">5</div>
+        <div class="rec-content">
+          <h3>Fomento del pensamiento crítico y uso ético</h3>
+          <p>Enseña a verificar fuentes, detectar sesgos y citar correctamente el apoyo de herramientas digitales.</p>
+          <div class="rec-detail">
+            <strong>Aplicación práctica:</strong> Realiza debates en clase comparando textos generados por IA frente a fuentes académicas verificadas para fortalecer el criterio propio.
+          </div>
+        </div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=etica+y+pensamiento+critico+ia+en+la+educacion" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+          ▶ Ver charla en YouTube
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECCIÓN FINAL: PARA REFLEXIONAR -->
+  <footer class="reflection-box">
+    <div class="reflection-title">✨ Para Reflexionar</div>
+    <p class="reflection-quote">
+      «La tecnología más avanzada en el aula no es la que piensa por nosotros, sino la que nos devuelve la calma, el tiempo y la inspiración para enseñar con el corazón y aprender con propósito».
+    </p>
+  </footer>
+
+  <div class="footer-note">
+    Campaña de Tecnología Educativa • Diseño Interactivo Proporción 2:3 • Haz clic en los elementos para interactuar
+  </div>
+</main>
+
+<script>
+  // Alternar visibilidad del mensaje emergente en dispositivos táctiles o mediante clic
+  const titleTrigger = document.getElementById('titleTrigger');
+  titleTrigger.addEventListener('click', () => {
+    titleTrigger.classList.toggle('active');
+  });
+
+  // Expandir o contraer detalles de cada recomendación
+  function toggleRec(element) {
+    element.classList.toggle('expanded');
+  }
+</script>
+
+</body>
+</html>
